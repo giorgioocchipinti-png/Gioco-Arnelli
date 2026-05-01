@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Neon Memory - Sfida</title>
+    <style>
+        body { background: #1a1a2e; color: white; font-family: sans-serif; text-align: center; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            gap: 10px;
+            justify-content: center;
+            margin-top: 50px;
+        }
+        .card {
+            width: 100px;
+            height: 100px;
+            background: #16213e;
+            border: 2px solid #00d2ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .hidden { color: transparent; background: #0f3460; }
+        .matched { background: #00ff88; cursor: default; }
+    </style>
+</head>
+<body>
+    <h1>Trova le Coppie</h1>
+    <div class="grid" id="game-board"></div>
+
+    <script>
+        const symbols = ['⭐', '⭐', '🔥', '🔥', '🧊', '🧊', '⚡', '⚡', '🌈', '🌈', '💎', '💎', '🌙', '🌙', '☀', '☀'];
+        let shuffled = symbols.sort(() => 0.5 - Math.random());
+        let selected = [];
+        let matchedCount = 0;
+
+        const board = document.getElementById('game-board');
+
+        shuffled.forEach((symbol, index) => {
+            const card = document.createElement('div');
+            card.classList.add('card', 'hidden');
+            card.dataset.symbol = symbol;
+            card.innerHTML = symbol;
+            card.onclick = () => flipCard(card);
+            board.appendChild(card);
+        });
+
+        function flipCard(card) {
+            if (selected.length < 2 && card.classList.contains('hidden')) {
+                card.classList.remove('hidden');
+                selected.push(card);
+
+                if (selected.length === 2) {
+                    setTimeout(checkMatch, 500);
+                }
+            }
+        }
+
+        function checkMatch() {
+            if (selected[0].dataset.symbol === selected[1].dataset.symbol) {
+                selected[0].classList.add('matched');
+                selected[1].classList.add('matched');
+                matchedCount += 2;
+                if (matchedCount === symbols.length) {
+                    window.location.href = "victory.html";
+                }
+            } else {
+                selected[0].classList.add('hidden');
+                selected[1].classList.add('hidden');
+            }
+            selected = [];
+        }
+    </script>
+</body>
+</html>
